@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <title>Your Orders</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+<body>
+
+<main class="container mt-4">
+    <h1>Your Orders</h1>
+
+    <!-- Якщо немає замовлень -->
+    <div th:if="${#lists.isEmpty(orders)}" class="alert alert-info">
+        <p>You have no orders.</p>
+    </div>
+
+    <!-- Якщо є замовлення -->
+    <div th:each="order : ${orders}" class="mb-5 border rounded p-3 shadow-sm">
+        <h5>
+            Order ID: <span th:text="${order.id}"></span> |
+            Status: <span th:text="${order.status}"></span>
+        </h5>
+
+        <table class="table table-striped">
+            <thead>
+            <tr>
+                <th>Appliance</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Total</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="orderRow : ${order.orderRowSet}">
+                <td th:text="${orderRow.appliance.name}">Name</td>
+                <td th:text="${orderRow.appliance.price}">0.00</td>
+                <td th:text="${orderRow.number}">1</td>
+                <td th:text="${orderRow.amount}"></td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="text-end fw-bold">
+            Total: <span th:text="${order.amount}"></span> ₴
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-2">
+            <a th:href="@{'/order/' + ${order.id} + '/edit'}" class="btn btn-outline-primary btn-sm">Edit</a>
+            <form th:action="@{'/order/' + ${order.id} + '/delete'}" method="post">
+                <input type="hidden" name="_method" value="delete"/>
+                <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Are you sure?')">
+                    Delete
+                </button>
+            </form>
+        </div>
+
+        <div class="btn-group btn-group-sm" role="group" sec:authorize="hasRole('EMPLOYEE')">
+
+            <form th:action="@{'/order/' + ${order.id} + '/status'}" method="post" style="display:inline;">
+                <input type="hidden" name="_method" value="patch"/>
+                <input type="hidden" name="status" value="CREATED"/>
+                <button type="submit" class="btn btn-outline-secondary">Created</button>
+            </form>
+
+            <form th:action="@{'/order/' + ${order.id} + '/status'}" method="post" style="display:inline;">
+                <input type="hidden" name="_method" value="patch"/>
+                <input type="hidden" name="status" value="IN_PROCESS"/>
+                <button type="submit" class="btn btn-outline-info">In Process</button>
+            </form>
+
+            <form th:action="@{'/order/' + ${order.id} + '/status'}" method="post" style="display:inline;">
+                <input type="hidden" name="_method" value="patch"/>
+                <input type="hidden" name="status" value="APPROVED"/>
+                <button type="submit" class="btn btn-outline-success">Approved</button>
+            </form>
+
+            <form th:action="@{'/order/' + ${order.id} + '/status'}" method="post" style="display:inline;">
+                <input type="hidden" name="_method" value="patch"/>
+                <input type="hidden" name="status" value="DONE"/>
+                <button type="submit" class="btn btn-outline-primary">Done</button>
+            </form>
+
+        </div>
+
+
+        <!-- Для клієнтів — просто відображення статусу -->
+        <span sec:authorize="hasRole('CLIENT')" class="ms-2 badge bg-info text-dark"
+              th:text="${order.status}">CREATED</span>
+    </div>
+
+    <a th:href="@{/}" class="btn btn-secondary mt-4">Back to Shop</a>
+</main>
+
+<div th:insert="~{footer::footer}"></div>
+</body>
+</html>
